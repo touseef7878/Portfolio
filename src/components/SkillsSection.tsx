@@ -1,54 +1,205 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/scrollManager";
 
-const categories = [
+/* ── Radar data ─────────────────────────────────────── */
+const AXES = [
+  { label: "ML / AI",          value: 0.85, color: "#22C55E" },
+  { label: "Full-Stack Web",   value: 0.88, color: "#22C55E" },
+  { label: "Data / DBs",       value: 0.80, color: "#22C55E" },
+  { label: "DevOps / Deploy",  value: 0.78, color: "#22C55E" },
+  { label: "Tools & Workflow", value: 0.82, color: "#22C55E" },
+  { label: "Android / Mobile", value: 0.70, color: "#22C55E" },
+];
+
+const N   = AXES.length;
+const CX  = 160;          // centre x
+const CY  = 160;          // centre y
+const R   = 120;          // outer radius
+const LEVELS = 4;         // concentric rings
+
+/* polar → cartesian */
+function pt(angle: number, radius: number) {
+  return {
+    x: CX + radius * Math.sin(angle),
+    y: CY - radius * Math.cos(angle),
+  };
+}
+
+/* build polygon points string */
+function polygon(values: number[], r: number) {
+  return values
+    .map((v, i) => {
+      const p = pt((2 * Math.PI * i) / N, v * r);
+      return `${p.x},${p.y}`;
+    })
+    .join(" ");
+}
+
+/* ── Skill tag rows ───────────────────────────────────── */
+const TAG_GROUPS = [
   {
-    title: "Machine Learning / AI",
+    label: "ML / AI",
     color: "#22C55E",
-    skills: [
-      { name: "PyTorch",           pct: 85 },
-      { name: "TensorFlow/Keras",  pct: 80 },
-      { name: "YOLOv26 / OpenCV",  pct: 82 },
-      { name: "scikit-learn",      pct: 88 },
-      { name: "BERT Transformers", pct: 75 },
-      { name: "NLTK / NLP",        pct: 80 },
-    ],
+    tags: ["PyTorch", "TensorFlow", "YOLOv8", "scikit-learn", "BERT", "NLTK", "OpenCV"],
   },
   {
-    title: "Full-Stack Web",
-    color: "#FFFFFF",
-    skills: [
-      { name: "React / Next.js",   pct: 88 },
-      { name: "TypeScript",        pct: 82 },
-      { name: "FastAPI / Flask",   pct: 85 },
-      { name: "Tailwind CSS",      pct: 92 },
-      { name: "Node.js",           pct: 75 },
-    ],
+    label: "Full-Stack Web",
+    color: "#60A5FA",
+    tags: ["React", "Next.js", "TypeScript", "FastAPI", "Flask", "Tailwind CSS", "Node.js"],
   },
   {
-    title: "Data / Infrastructure",
-    color: "#888888",
-    skills: [
-      { name: "Supabase/PostgreSQL", pct: 82 },
-      { name: "MySQL",               pct: 78 },
-      { name: "Vercel",              pct: 88 },
-      { name: "Render / Railway",    pct: 80 },
-    ],
+    label: "Data / DBs",
+    color: "#A78BFA",
+    tags: ["Supabase", "PostgreSQL", "MySQL"],
   },
   {
-    title: "Tools",
-    color: "#888888",
-    skills: [
-      { name: "Git & GitHub",      pct: 90 },
-      { name: "n8n automation",    pct: 72 },
-      { name: "Figma",             pct: 75 },
-      { name: "REST APIs",         pct: 88 },
-    ],
+    label: "DevOps / Deploy",
+    color: "#FB923C",
+    tags: ["Vercel", "Render", "Railway", "Git", "GitHub"],
+  },
+  {
+    label: "Tools",
+    color: "#F472B6",
+    tags: ["Figma", "n8n", "REST APIs"],
+  },
+  {
+    label: "Android / Mobile",
+    color: "#34D399",
+    tags: ["Native Android", "Offline-first", "API integration"],
   },
 ];
 
+/* ── Animated radar polygon ──────────────────────────── */
+function RadarChart({ animate }: { animate: boolean }) {
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef<number | null>(null);
+  const startRef = useRef<number | null>(null);
+  const DURATION = 1400; // ms
+
+  useEffect(() => {
+    if (!animate) return;
+    const tick = (now: number) => {
+      if (!startRef.current) startRef.current = now;
+      const p = Math.min((now - startRef.current) / DURATION, 1);
+      // ease out cubic
+      setProgress(1 - Math.pow(1 - p, 3));
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, [animate]);
+
+  const vals = AXES.map((a) => a.value * progress);
+  const polyPts = polygon(vals, R);
+
+  /* axis endpoints */
+  const axisEndpoints = AXES.map((_, i) => pt((2 * Math.PI * i) / N, R));
+
+  /* level ring polygons */
+  const levelPolygons = Array.from({ length: LEVELS }, (_, li) => {
+    const r = (R * (li + 1)) / LEVELS;
+    return Array.from({ length: N }, (__, i) => {
+      const p = pt((2 * Math.PI * i) / N, r);
+      return `${p.x},${p.y}`;
+    }).join(" ");
+  });
+
+  return (
+    <svg
+      viewBox={`0 0 ${CX * 2} ${CY * 2}`}
+      className="w-full max-w-[340px] mx-auto"
+      style={{ overflow: "visible" }}
+    >
+      {/* ── Level rings ── */}
+      {levelPolygons.map((pts, li) => (
+        <polygon
+          key={li}
+          points={pts}
+          fill="none"
+          stroke="#1A2B1E"
+          strokeWidth="1"
+          opacity={0.7 + li * 0.07}
+        />
+      ))}
+
+      {/* ── Axis lines ── */}
+      {axisEndpoints.map((ep, i) => (
+        <line
+          key={i}
+          x1={CX} y1={CY}
+          x2={ep.x} y2={ep.y}
+          stroke="#1A2B1E"
+          strokeWidth="1"
+        />
+      ))}
+
+      {/* ── Filled data polygon ── */}
+      <polygon
+        points={polyPts}
+        fill="rgba(34,197,94,0.12)"
+        stroke="#22C55E"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+
+      {/* ── Data point dots ── */}
+      {vals.map((v, i) => {
+        const p = pt((2 * Math.PI * i) / N, v * R);
+        return (
+          <circle
+            key={i}
+            cx={p.x}
+            cy={p.y}
+            r="3.5"
+            fill="#22C55E"
+            stroke="#0D0D0D"
+            strokeWidth="1.5"
+          />
+        );
+      })}
+
+      {/* ── Axis labels ── */}
+      {AXES.map((ax, i) => {
+        const angle = (2 * Math.PI * i) / N;
+        const labelR = R + 24;
+        const lp = pt(angle, labelR);
+
+        // anchor logic
+        const sinA = Math.sin(angle);
+        const anchor = sinA > 0.2 ? "start" : sinA < -0.2 ? "end" : "middle";
+        // vertical nudge
+        const cosA = Math.cos(angle);
+        const dy = cosA < -0.5 ? "-0.4em" : cosA > 0.5 ? "1em" : "0.35em";
+
+        return (
+          <text
+            key={i}
+            x={lp.x}
+            y={lp.y}
+            dy={dy}
+            textAnchor={anchor}
+            fontSize="9.5"
+            fontFamily="'Space Grotesk', sans-serif"
+            fontWeight="600"
+            letterSpacing="0.04em"
+            fill="#6B7F70"
+          >
+            {ax.label}
+          </text>
+        );
+      })}
+
+      {/* ── Centre dot ── */}
+      <circle cx={CX} cy={CY} r="3" fill="#1A2B1E" />
+    </svg>
+  );
+}
+
+/* ══════════════════════════════════════════════════════ */
+
 const SkillsSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const [radarAnimate, setRadarAnimate] = useState(false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -58,83 +209,97 @@ const SkillsSection = () => {
           scrollTrigger: { trigger: ".skills-heading", start: "top 88%", once: true } }
       );
 
-      // Each category block slides up with stagger
-      gsap.fromTo(".skill-category",
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.12,
-          scrollTrigger: { trigger: ".skill-category", start: "top 85%", once: true } }
+      gsap.fromTo(".skills-radar-col",
+        { opacity: 0, scale: 0.9 },
+        { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".skills-radar-col",
+            start: "top 82%",
+            once: true,
+            onEnter: () => setRadarAnimate(true),
+          },
+        }
       );
 
-      // Animate skill bars when they enter view
-      document.querySelectorAll(".skill-bar-animated").forEach((el) => {
-        const pct = (el as HTMLElement).dataset.pct || "0";
-        gsap.fromTo(el,
-          { width: "0%" },
-          {
-            width: `${pct}%`,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          }
-        );
-      });
-
+      gsap.fromTo(".skills-tag-group",
+        { opacity: 0, x: 30 },
+        { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", stagger: 0.1,
+          scrollTrigger: { trigger: ".skills-tag-group", start: "top 85%", once: true } }
+      );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="skills" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0D0D0D", minHeight: "100svh" }}>
+    <section
+      id="skills"
+      ref={sectionRef}
+      className="flex flex-col justify-center"
+      style={{ background: "#0D0D0D", minHeight: "100svh" }}
+    >
       <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
+        {/* Heading */}
         <div className="skills-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">Tech Stack</span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mt-4" style={{ color: "#FFFFFF" }}>
             My Skills
           </h2>
           <p className="text-sm mt-3" style={{ color: "#555555" }}>
-            Tools and technologies I use to build things
+            Domains I work across — visualised by relative depth
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {categories.map((cat) => (
-            <div key={cat.title} className="skill-category opacity-0">
-              {/* Category title */}
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: cat.color }}>
-                  {cat.title}
-                </span>
-                <div className="flex-1 h-px" style={{ background: "#1A1A1A" }} />
-              </div>
+        {/* Two-col: radar left, tags right */}
+        <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
 
-              {/* Skills */}
-              <div className="space-y-3">
-                {cat.skills.map((s) => (
-                  <div key={s.name}>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs font-medium" style={{ color: "#EBEBEB", fontFamily: "'JetBrains Mono', monospace" }}>
-                        {s.name}
-                      </span>
-                      <span className="text-[10px] tabular-nums" style={{ color: "#555555", fontFamily: "'JetBrains Mono', monospace" }}>
-                        {s.pct}%
-                      </span>
-                    </div>
-                    {/* Track */}
-                    <div style={{ height: "2px", background: "#1A1A1A", borderRadius: "99px", overflow: "hidden" }}>
-                      <div
-                        className="skill-bar-animated h-full rounded-full"
-                        data-pct={s.pct}
-                        style={{ background: cat.color, width: "0%" }}
-                      />
-                    </div>
-                  </div>
-                ))}
+          {/* ── Radar ── */}
+          <div
+            className="skills-radar-col opacity-0 rounded-2xl flex items-center justify-center p-6"
+            style={{ background: "#111111", border: "1px solid #1A2B1E" }}
+          >
+            <RadarChart animate={radarAnimate} />
+          </div>
+
+          {/* ── Tag groups ── */}
+          <div className="flex flex-col gap-5">
+            {TAG_GROUPS.map((g) => (
+              <div key={g.label} className="skills-tag-group opacity-0">
+                <p
+                  className="text-[9px] font-bold uppercase tracking-widest mb-2"
+                  style={{ color: g.color }}
+                >
+                  {g.label}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {g.tags.map((t) => (
+                    <span
+                      key={t}
+                      className="text-[10px] px-2.5 py-1 rounded-md font-medium transition-colors duration-200"
+                      style={{
+                        background: "#161616",
+                        border: "1px solid #222222",
+                        color: "#888888",
+                        fontFamily: "'JetBrains Mono', monospace",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = g.color + "55";
+                        (e.currentTarget as HTMLElement).style.color = g.color;
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = "#222222";
+                        (e.currentTarget as HTMLElement).style.color = "#888888";
+                      }}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
         </div>
-
       </div>
     </section>
   );
