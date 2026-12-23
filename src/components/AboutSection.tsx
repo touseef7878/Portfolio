@@ -51,11 +51,11 @@ const AboutSection = () => {
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0A0A0A" }}>
-      <div className="container mx-auto px-6 max-w-6xl">
+    <section id="about" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
+      <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
         {/* Section header */}
-        <div className="about-heading mb-20 opacity-0">
+        <div className="about-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">About</span>
           <div className="flex items-end gap-6 mt-4">
             <h2 className="text-4xl md:text-5xl font-black tracking-tight" style={{ color: "#FFFFFF" }}>
@@ -66,7 +66,7 @@ const AboutSection = () => {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-16 lg:gap-24 items-start">
+        <div className="grid md:grid-cols-2 gap-8 lg:gap-14 items-start">
 
           {/* Photo col */}
           <div className="about-photo opacity-0">
@@ -89,7 +89,7 @@ const AboutSection = () => {
           </div>
 
           {/* Text col */}
-          <div className="mt-4 md:mt-12 space-y-6">
+          <div className="mt-2 md:mt-6 space-y-4">
             <div className="about-text-block opacity-0">
               <p className="text-base md:text-lg leading-[1.85]" style={{ color: "#EBEBEB" }}>
                 I'm a Computer Science graduate from{" "}

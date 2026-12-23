@@ -84,10 +84,10 @@ const SkillsSection = () => {
   }, []);
 
   return (
-    <section id="skills" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0D0D0D" }}>
-      <div className="container mx-auto px-6 max-w-6xl">
+    <section id="skills" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0D0D0D", minHeight: "100svh" }}>
+      <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
-        <div className="skills-heading mb-20 opacity-0">
+        <div className="skills-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">Tech Stack</span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mt-4" style={{ color: "#FFFFFF" }}>
             My Skills
@@ -97,11 +97,11 @@ const SkillsSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {categories.map((cat) => (
             <div key={cat.title} className="skill-category opacity-0">
               {/* Category title */}
-              <div className="flex items-center gap-3 mb-6">
+              <div className="flex items-center gap-3 mb-4">
                 <span className="text-xs font-bold uppercase tracking-widest" style={{ color: cat.color }}>
                   {cat.title}
                 </span>
@@ -109,7 +109,7 @@ const SkillsSection = () => {
               </div>
 
               {/* Skills */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {cat.skills.map((s) => (
                   <div key={s.name}>
                     <div className="flex justify-between items-center mb-2">

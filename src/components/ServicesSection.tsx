@@ -109,11 +109,11 @@ const ServicesSection = () => {
   }, []);
 
   return (
-    <section id="services" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0A0A0A" }}>
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+    <section id="services" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
+      <div className="w-full px-4 sm:px-6 py-16 max-w-6xl mx-auto">
 
         {/* ── Heading ── */}
-        <div className="services-heading mb-20">
+        <div className="services-heading mb-10">
           <span className="services-label section-label mb-4 inline-flex opacity-0">Services</span>
           <h2
             className="text-4xl md:text-5xl font-black tracking-tight mt-4"
@@ -124,11 +124,11 @@ const ServicesSection = () => {
         </div>
 
         {/* ── Cards ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {services.map((s) => (
             <div
               key={s.title}
-              className="service-card group opacity-0 rounded-xl p-7 transition-colors duration-300"
+              className="service-card group opacity-0 rounded-xl p-5 transition-colors duration-300"
               style={{ background: "#111111", border: "1px solid #1A1A1A" }}
               onMouseEnter={e => {
                 (e.currentTarget as HTMLElement).style.borderColor = "#2A2A2A";
@@ -140,7 +140,7 @@ const ServicesSection = () => {
               }}
             >
               {/* Number + icon */}
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-5">
                 <div
                   className="w-10 h-10 rounded-lg flex items-center justify-center"
                   style={{ background: "rgba(34,197,94,0.07)", border: "1px solid rgba(34,197,94,0.12)" }}

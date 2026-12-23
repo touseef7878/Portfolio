@@ -91,17 +91,17 @@ const ResumeSection = () => {
   }, []);
 
   return (
-    <section id="resume" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0D0D0D" }}>
-      <div className="container mx-auto px-6 max-w-6xl">
+    <section id="resume" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0D0D0D", minHeight: "100svh" }}>
+      <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
-        <div className="resume-heading mb-20 opacity-0">
+        <div className="resume-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">Experience</span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mt-4" style={{ color: "#FFFFFF" }}>
             My Journey
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-8 lg:gap-10 items-start max-w-5xl mx-auto">
 
           {/* Left — Timeline */}
           <div>
@@ -112,7 +112,7 @@ const ResumeSection = () => {
               {/* Vertical line */}
               <div className="timeline-line absolute left-[15px] top-2 bottom-2 w-px" style={{ background: "#1A1A1A" }} />
 
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {experience.map((item, i) => (
                   <div key={i} className="timeline-item flex gap-5 opacity-0">
                     {/* Dot */}
@@ -149,7 +149,7 @@ const ResumeSection = () => {
             </div>
 
             {/* Education */}
-            <p className="text-[10px] font-bold uppercase tracking-widest mt-10 mb-6" style={{ color: "#333333" }}>
+            <p className="text-[10px] font-bold uppercase tracking-widest mt-6 mb-4" style={{ color: "#333333" }}>
               Education
             </p>
             <div className="timeline-item opacity-0 rounded-xl p-5"
@@ -172,7 +172,7 @@ const ResumeSection = () => {
           </div>
 
           {/* Right */}
-          <div className="space-y-8">
+          <div className="space-y-5">
 
             {/* Certifications */}
             <div>
@@ -196,14 +196,14 @@ const ResumeSection = () => {
             </div>
 
             {/* Resume download */}
-            <div className="resume-cta opacity-0 rounded-xl p-7 text-center"
+            <div className="resume-cta opacity-0 rounded-xl p-5 text-center"
               style={{ background: "#111111", border: "1px solid #1A1A1A" }}>
-              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-4"
+              <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3"
                 style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.15)" }}>
                 <Download size={16} style={{ color: "#22C55E" }} />
               </div>
               <h3 className="text-sm font-bold mb-2" style={{ color: "#FFFFFF" }}>Full Resume</h3>
-              <p className="text-xs mb-6 max-w-[180px] mx-auto leading-relaxed" style={{ color: "#555555" }}>
+              <p className="text-xs mb-4 max-w-[180px] mx-auto leading-relaxed" style={{ color: "#555555" }}>
                 Complete PDF — skills, experience &amp; education.
               </p>
               <div className="flex gap-2 justify-center">

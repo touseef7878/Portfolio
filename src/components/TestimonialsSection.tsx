@@ -57,10 +57,10 @@ const TestimonialsSection = () => {
   const t = testimonials[current];
 
   return (
-    <section id="testimonials" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0D0D0D" }}>
-      <div className="container mx-auto px-6 max-w-6xl">
+    <section id="testimonials" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0D0D0D", minHeight: "100svh" }}>
+      <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
-        <div className="testimonials-heading mb-16 opacity-0">
+        <div className="testimonials-heading mb-8 opacity-0">
           <span className="section-label mb-4 inline-flex">Testimonials</span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mt-4" style={{ color: "#FFFFFF" }}>
             What People Say

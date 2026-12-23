@@ -65,10 +65,10 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0A0A0A" }}>
-      <div className="container mx-auto px-6 max-w-6xl">
+    <section id="contact" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
+      <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
-        <div className="contact-heading mb-20 opacity-0">
+        <div className="contact-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">Contact</span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mt-4" style={{ color: "#FFFFFF" }}>
             Get In Touch
@@ -78,7 +78,7 @@ const ContactSection = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-10 max-w-4xl">
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl">
 
           {/* Info */}
           <div className="contact-col opacity-0 space-y-6">

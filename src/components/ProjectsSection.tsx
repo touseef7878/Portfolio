@@ -150,11 +150,11 @@ const ProjectsSection = () => {
   }, [filter]);
 
   return (
-    <section id="projects" ref={sectionRef} className="py-28 md:py-36" style={{ background: "#0A0A0A" }}>
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+    <section id="projects" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
+      <div className="w-full px-4 sm:px-6 py-16 max-w-6xl mx-auto">
 
         {/* ── Heading ── */}
-        <div className="projects-heading mb-14 opacity-0">
+        <div className="projects-heading mb-8 opacity-0">
           <span className="section-label mb-4 inline-flex">Portfolio</span>
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mt-4">
             <h2 className="text-4xl md:text-5xl font-black tracking-tight" style={{ color: "#FFFFFF" }}>
@@ -179,7 +179,7 @@ const ProjectsSection = () => {
         </div>
 
         {/* ── Cards ── */}
-        <div ref={cardsRef} className="space-y-6">
+        <div ref={cardsRef} className="space-y-4">
           {filtered.map((p) => (
             <div
               key={p.title}
@@ -289,7 +289,7 @@ const ProjectsSection = () => {
         </div>
 
         {/* ── GitHub CTA ── */}
-        <div className="text-center mt-12">
+        <div className="text-center mt-6">
           <a href="https://github.com/touseef7878" target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm transition-colors duration-200"
             style={{ color: "#555555" }}
