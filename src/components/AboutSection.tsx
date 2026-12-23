@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/scrollManager";
 import AnimatedCounter from "./AnimatedCounter";
 import { useScrollAnimation } from "./useScrollAnimation";
-import profilePhoto from "@/assets/ChatGPT Image Jul 3, 2026, 08_48_20 PM.png";
+import profilePhoto from "@/assets/profile.png";
 
 const stats = [
   { value: "4+",  label: "Projects shipped" },

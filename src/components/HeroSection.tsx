@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Github, Linkedin, MessageCircle, Globe, Download, ArrowRight, MapPin } from "lucide-react";
 import { gsap } from "@/lib/scrollManager";
-import profilePhoto from "@/assets/WhatsApp Image 2026-07-02 at 9.21.12 PM.jpeg";
+import profilePhoto from "@/assets/profile.png";
 
 const roles = ["Full-Stack Developer", "ML & AI Engineer", "AI Problem Solver"];
 
