@@ -250,7 +250,7 @@ const AboutSection = () => {
               <p className="text-sm md:text-base leading-[1.85]" style={{ color: "#888888" }}>
                 I've worked on production ML systems — object detection pipelines, time-series
                 forecasting models — and built full-stack products end to end. I co-founded{" "}
-                <a href="https://duonex.net" target="_blank" rel="noopener noreferrer"
+                <a href="https://duonex.vercel.app" target="_blank" rel="noopener noreferrer"
                   className="font-semibold transition-colors" style={{ color: "#22C55E" }}>
                   Duonex
                 </a>

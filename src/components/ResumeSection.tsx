@@ -7,7 +7,7 @@ const experience = [
     Icon: Building2,
     title: "Co-Founder",
     org: "Duonex",
-    orgLink: "https://duonex.net",
+    orgLink: "https://duonex.vercel.app",
     period: "2025 – Present",
     desc: "Co-founded a startup delivering ML/AI, web development, UI/UX, and Android services. Built the full brand system and delivered multiple client projects end-to-end.",
     tags: ["Next.js", "ML/AI", "Branding"],

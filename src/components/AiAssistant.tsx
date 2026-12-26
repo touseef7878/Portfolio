@@ -91,7 +91,7 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef ur Rehman's p
 
 #### 1. Co-Founder — Duonex (2025–Present)
 - Co-founded a tech startup offering ML/AI, web development, UI/UX design, and Android services
-- Built the full brand identity, website (duonex.net), and marketing strategy from scratch
+- Built the full brand identity, website (duonex.vercel.app), and marketing strategy from scratch
 - Has delivered multiple client projects including e-commerce stores, ML pipelines, and custom web apps
 - Manages client relationships, project scoping, and technical delivery
 
@@ -178,7 +178,7 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef ur Rehman's p
 - Preferred work: ML engineering, full-stack development, AI-powered products
 - Can start: immediately / on short notice
 - Best way to reach him: Email (touseefurrehman5554@gmail.com) or WhatsApp (+92 310 153 3429)
-- For company inquiries about Duonex: visit duonex.net or email directly
+- For company inquiries about Duonex: visit duonex.vercel.app or email directly
 
 ### Common Questions & Suggested Answers
 

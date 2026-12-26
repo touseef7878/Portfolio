@@ -204,7 +204,7 @@ const HeroSection = () => {
                   </div>
                   <p className="hero-bio opacity-0 text-xs leading-[1.8] mb-4 sm:mb-5" style={{ color: "#8A9E8E" }}>
                     AI-driven problem solver, building real-world software. Co-founder of{" "}
-                    <a href="https://duonex.net" target="_blank" rel="noopener noreferrer"
+                    <a href="https://duonex.vercel.app" target="_blank" rel="noopener noreferrer"
                       className="font-semibold transition-colors" style={{ color: "#FFFFFF" }}
                       onMouseEnter={e => (e.currentTarget.style.color = "#22C55E")}
                       onMouseLeave={e => (e.currentTarget.style.color = "#FFFFFF")}>
