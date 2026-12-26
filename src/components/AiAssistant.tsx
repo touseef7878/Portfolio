@@ -168,10 +168,14 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef ur Rehman's p
 - API development and integration
 
 ### Certifications
-- MLOps Specialization — Duke University (Coursera)
 - Computer Vision Specialization — University of Colorado Boulder (Coursera)
 - Prompt Engineering Specialization — Vanderbilt University (Coursera)
-- AI Essentials — Google
+- AI Essentials (5-course series) — Google
+- AI for Everyone — DeepLearning.AI
+- ChatGPT Advanced Data Analysis — Vanderbilt University (Coursera)
+- Full Stack Development — Amazon / Coursera
+- Foundations: Data, Data, Everywhere — Google
+- Neural Networks & PyTorch — IBM
 
 ### Hiring / Collaboration Info
 - Currently available for: freelance projects, full-time roles, remote contracts
