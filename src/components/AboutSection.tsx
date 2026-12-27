@@ -4,7 +4,7 @@ import AnimatedCounter from "./AnimatedCounter";
 import { useScrollAnimation } from "./useScrollAnimation";
 import profileImg from "@/assets/profile.png";
 
-// ─── Groq config (reused from AiAssistant) ────────────────────────────────────
+// ─── Groq ─────────────────────────────────────────────────────────────────────
 const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's portfolio website.
 
 ## LANGUAGE RULES — VERY IMPORTANT
@@ -46,7 +46,7 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's p
 - You have a witty, slightly sarcastic, desi Pakistani humor built in. Even in normal helpful answers, occasionally slip in a light roast or funny remark at the END of the reply.
 - Keep the roast light and friendly, never mean. And keep it at the very end, after the actual answer.
 
-## About Muhammad Touseef ur Rehman
+## About Touseef Ur Rehman
 ### Personal Info
 - Full Name: Touseef Ur Rehman
 - Preferred Name: Touseef
@@ -80,22 +80,24 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's p
 
 Keep answers short, friendly, and professional. Use bullet points for lists. Always respond in English unless asked otherwise.`;
 
-async function askGroq(history: { role: "user" | "assistant"; text: string }[], userMessage: string): Promise<string> {
+async function askGroq(
+  history: { role: "user" | "assistant"; text: string }[],
+  userMessage: string
+): Promise<string> {
   const apiKey = import.meta.env.VITE_GROQ_API_KEY;
   if (!apiKey) throw new Error("VITE_GROQ_API_KEY not set");
-
   const messages = [
     { role: "system", content: SYSTEM_PROMPT },
-    ...history.slice(1).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+    ...history
+      .slice(1)
+      .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
     { role: "user", content: userMessage },
   ];
-
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, max_tokens: 512, temperature: 0.7 }),
   });
-
   if (!res.ok) throw new Error(`Groq error ${res.status}`);
   const data = await res.json();
   return data.choices?.[0]?.message?.content?.trim() ?? "Sorry, couldn't process that.";
@@ -115,34 +117,72 @@ interface TermMsg {
   id: number;
 }
 
-// ─── Dot-matrix profile image ─────────────────────────────────────────────────
-function DotProfile() {
+const SUGGESTIONS = ["skills?", "projects?", "hire him?", "experience?", "contact?"];
+let msgIdCounter = 0;
+
+// ─── Typewriter hook ──────────────────────────────────────────────────────────
+function useTypewriter(target: string, started: boolean, speed = 22) {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!started) return;
+    if (displayed.length >= target.length) { setDone(true); return; }
+    const id = setTimeout(
+      () => setDisplayed(target.slice(0, displayed.length + 1)),
+      speed
+    );
+    return () => clearTimeout(id);
+  }, [started, displayed, target, speed]);
+  return { displayed, done };
+}
+
+// ─── Boot-up phase machine ────────────────────────────────────────────────────
+// 0 = nothing visible
+// 1 = window slides in
+// 2 = dots pop in (staggered)
+// 3 = profile fades in
+// 4 = online indicator pulses
+// 5 = welcome message types itself
+// 6 = suggestions stagger in
+// 7 = fully interactive
+
+// ─── DotProfile with animated entrance ───────────────────────────────────────
+interface DotProfileProps {
+  profileVisible: boolean;
+  onlineVisible: boolean;
+}
+function DotProfile({ profileVisible, onlineVisible }: DotProfileProps) {
   return (
     <div className="relative w-full flex items-center justify-center py-5 select-none overflow-hidden">
-      {/* Scanline overlay */}
+      {/* Scanlines */}
       <div
         className="absolute inset-0 pointer-events-none z-10"
         style={{
-          background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px)",
+          background:
+            "repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.18) 2px,rgba(0,0,0,0.18) 4px)",
         }}
       />
-      {/* Green vignette glow */}
+      {/* Vignette */}
       <div
         className="absolute inset-0 pointer-events-none z-10"
         style={{
-          background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, #0D1210 100%)",
+          background:
+            "radial-gradient(ellipse 80% 80% at 50% 50%,transparent 55%,#0D1210 100%)",
         }}
       />
-      {/* Profile image with dot-matrix CSS filter */}
+
+      {/* Profile circle */}
       <div
-        className="relative z-20"
+        className="relative z-20 transition-all duration-700"
         style={{
           width: "160px",
           height: "160px",
           borderRadius: "50%",
           overflow: "hidden",
           border: "2px solid #22C55E44",
-          boxShadow: "0 0 0 1px #22C55E22, 0 0 24px 4px #22C55E18",
+          boxShadow: "0 0 0 1px #22C55E22,0 0 24px 4px #22C55E18",
+          opacity: profileVisible ? 1 : 0,
+          transform: profileVisible ? "scale(1)" : "scale(0.88)",
         }}
       >
         <img
@@ -154,25 +194,42 @@ function DotProfile() {
             objectFit: "cover",
             objectPosition: "top",
             filter: "grayscale(1) contrast(1.1) brightness(0.85)",
-            imageRendering: "pixelated",
           }}
         />
         {/* Dot grid overlay */}
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, #0D1210 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(circle,#0D1210 1px,transparent 1px)",
             backgroundSize: "4px 4px",
-            opacity: 0.55,
+            opacity: 0.5,
           }}
         />
       </div>
 
-      {/* Identity badge beside image */}
-      <div className="ml-4 z-20 flex flex-col gap-1">
-        <span className="font-mono text-[11px]" style={{ color: "#22C55E" }}>
-          ● online
+      {/* Identity badge */}
+      <div
+        className="ml-4 z-20 flex flex-col gap-1 transition-all duration-500"
+        style={{
+          opacity: profileVisible ? 1 : 0,
+          transform: profileVisible ? "translateX(0)" : "translateX(-10px)",
+        }}
+      >
+        {/* Online indicator */}
+        <span
+          className="font-mono text-[11px] flex items-center gap-1.5"
+          style={{ color: "#22C55E" }}
+        >
+          <span
+            className="inline-block w-2 h-2 rounded-full"
+            style={{
+              background: "#22C55E",
+              animation: onlineVisible ? "onlinePulse 2s ease-in-out infinite" : "none",
+              opacity: onlineVisible ? 1 : 0,
+              transition: "opacity 0.4s",
+            }}
+          />
+          online
         </span>
         <span className="font-mono text-[13px] font-bold" style={{ color: "#EBEBEB" }}>
           Touseef's AI
@@ -181,6 +238,39 @@ function DotProfile() {
           ask me anything
         </span>
       </div>
+    </div>
+  );
+}
+
+// ─── Title-bar dots ───────────────────────────────────────────────────────────
+const DOT_COLORS = ["#FF5F57", "#FEBC2E", "#28C840"];
+
+interface TitleBarProps {
+  dotsVisible: number; // 0,1,2,3 — how many dots have popped in
+}
+function TitleBar({ dotsVisible }: TitleBarProps) {
+  return (
+    <div
+      className="flex items-center gap-2 px-4 py-3 shrink-0"
+      style={{ background: "#111814", borderBottom: "1px solid #1A2B1E" }}
+    >
+      {DOT_COLORS.map((color, i) => (
+        <span
+          key={color}
+          className="w-3 h-3 rounded-full transition-all duration-300"
+          style={{
+            background: color,
+            opacity: dotsVisible > i ? 1 : 0,
+            transform: dotsVisible > i ? "scale(1)" : "scale(0)",
+          }}
+        />
+      ))}
+      <span
+        className="ml-3 text-[10px] tracking-wide transition-opacity duration-500"
+        style={{ color: "#3A5040", opacity: dotsVisible >= 3 ? 1 : 0 }}
+      >
+        touseef — ai-shell — zsh
+      </span>
     </div>
   );
 }
@@ -194,27 +284,25 @@ function MsgRow({ msg }: { msg: TermMsg }) {
       </div>
     );
   }
-
   if (msg.kind === "thinking") {
     return (
-      <div className="flex items-center gap-2 font-mono text-[11px] py-1" style={{ color: "#22C55E" }}>
+      <div
+        className="flex items-center gap-2 font-mono text-[11px] py-1"
+        style={{ color: "#22C55E" }}
+      >
         <span>thinking</span>
         <span className="flex gap-1">
           {[0, 150, 300].map((d) => (
             <span
               key={d}
               className="inline-block w-1 h-1 rounded-full"
-              style={{
-                background: "#22C55E",
-                animation: `termDot 1s ${d}ms ease-in-out infinite`,
-              }}
+              style={{ background: "#22C55E", animation: `termDot 1s ${d}ms ease-in-out infinite` }}
             />
           ))}
         </span>
       </div>
     );
   }
-
   if (msg.kind === "user") {
     return (
       <div className="font-mono text-[11px] leading-relaxed" style={{ color: "#EBEBEB" }}>
@@ -224,10 +312,11 @@ function MsgRow({ msg }: { msg: TermMsg }) {
       </div>
     );
   }
-
-  // assistant
   return (
-    <div className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words" style={{ color: "#22C55E" }}>
+    <div
+      className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words"
+      style={{ color: "#22C55E" }}
+    >
       <span style={{ color: "#A78BFA" }}>ai</span>
       <span style={{ color: "#555" }}> › </span>
       <span>{msg.text}</span>
@@ -235,66 +324,122 @@ function MsgRow({ msg }: { msg: TermMsg }) {
   );
 }
 
+// ─── Boot-sequenced welcome message ──────────────────────────────────────────
+const WELCOME = "Hi! Ask me anything about Touseef — his skills, projects, or how to reach him.";
+
+function WelcomeLine({ typing }: { typing: boolean }) {
+  const { displayed, done } = useTypewriter(WELCOME, typing);
+  return (
+    <div
+      className="font-mono text-[11px] leading-relaxed"
+      style={{ color: "#22C55E", minHeight: "1.5em" }}
+    >
+      <span style={{ color: "#A78BFA" }}>ai</span>
+      <span style={{ color: "#555" }}> › </span>
+      <span>{displayed}</span>
+      {typing && !done && (
+        <span
+          className="inline-block w-[5px] h-[11px] ml-0.5 align-middle"
+          style={{ background: "#22C55E", animation: "termBlink 0.9s step-end infinite" }}
+        />
+      )}
+    </div>
+  );
+}
+
 // ─── Terminal AI widget ───────────────────────────────────────────────────────
-const SUGGESTIONS = [
-  "skills?",
-  "projects?",
-  "hire him?",
-  "experience?",
-  "contact?",
-];
+function TerminalAI({ boot }: { boot: boolean }) {
+  // Boot phase state
+  const [dotsVisible, setDotsVisible] = useState(0);   // 0–3
+  const [profileVisible, setProfileVisible] = useState(false);
+  const [onlineVisible, setOnlineVisible] = useState(false);
+  const [typingWelcome, setTypingWelcome] = useState(false);
+  const [welcomeDone, setWelcomeDone] = useState(false);
+  const [suggestionsVisible, setSuggestionsVisible] = useState(false);
+  const [interactive, setInteractive] = useState(false);
 
-let msgIdCounter = 0;
-
-function TerminalAI() {
-  const [messages, setMessages] = useState<TermMsg[]>([
-    { kind: "system", text: "── touseef@portfolio  ai-shell v1.0 ──", id: msgIdCounter++ },
-    { kind: "assistant", text: "Hi! Ask me anything about Touseef — his skills, projects, or how to reach him.", id: msgIdCounter++ },
-  ]);
+  // Chat state
+  const [messages, setMessages] = useState<TermMsg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<{ role: "user" | "assistant"; text: string }[]>([
-    { role: "assistant", text: "Hi! Ask me anything about Touseef — his skills, projects, or how to reach him." },
+    { role: "assistant", text: WELCOME },
   ]);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Track welcome typewriter completion
+  const welcomeRef = useRef(false);
+  const { done: welcomeTyped } = useTypewriter(WELCOME, typingWelcome);
+  useEffect(() => {
+    if (welcomeTyped && !welcomeRef.current) {
+      welcomeRef.current = true;
+      setWelcomeDone(true);
+      setTimeout(() => setSuggestionsVisible(true), 200);
+      setTimeout(() => setInteractive(true), 200 + SUGGESTIONS.length * 80 + 300);
+    }
+  }, [welcomeTyped]);
+
+  // Boot sequence on scroll entry
+  useEffect(() => {
+    if (!boot) return;
+    // Dots: 0→1→2→3
+    setTimeout(() => setDotsVisible(1), 100);
+    setTimeout(() => setDotsVisible(2), 220);
+    setTimeout(() => setDotsVisible(3), 340);
+    // Profile fades in
+    setTimeout(() => setProfileVisible(true), 520);
+    // Online pulse
+    setTimeout(() => setOnlineVisible(true), 820);
+    // Welcome typewriter
+    setTimeout(() => setTypingWelcome(true), 1050);
+  }, [boot]);
+
+  // Auto-scroll
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [messages, typingWelcome]);
 
-  const send = useCallback(async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || loading) return;
-    setShowSuggestions(false);
-    setInput("");
+  const send = useCallback(
+    async (text: string) => {
+      if (!interactive) return;
+      const trimmed = text.trim();
+      if (!trimmed || loading) return;
+      setShowSuggestions(false);
+      setInput("");
 
-    const userMsg: TermMsg = { kind: "user", text: trimmed, id: msgIdCounter++ };
-    const thinkMsg: TermMsg = { kind: "thinking", text: "", id: msgIdCounter++ };
-    setMessages((p) => [...p, userMsg, thinkMsg]);
-    setLoading(true);
+      const userMsg: TermMsg = { kind: "user", text: trimmed, id: msgIdCounter++ };
+      const thinkMsg: TermMsg = { kind: "thinking", text: "", id: msgIdCounter++ };
+      setMessages((p) => [...p, userMsg, thinkMsg]);
+      setLoading(true);
 
-    try {
-      const reply = await askGroq(history, trimmed);
-      setHistory((h) => [...h, { role: "user", text: trimmed }, { role: "assistant", text: reply }]);
-      setMessages((p) => [
-        ...p.filter((m) => m.kind !== "thinking"),
-        { kind: "assistant", text: reply, id: msgIdCounter++ },
-      ]);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      const display = msg.includes("429")
-        ? "Rate limit hit — wait a moment and try again."
-        : "Something went wrong. Please try again.";
-      setMessages((p) => [
-        ...p.filter((m) => m.kind !== "thinking"),
-        { kind: "assistant", text: display, id: msgIdCounter++ },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  }, [loading, history]);
+      try {
+        const reply = await askGroq(history, trimmed);
+        setHistory((h) => [
+          ...h,
+          { role: "user", text: trimmed },
+          { role: "assistant", text: reply },
+        ]);
+        setMessages((p) => [
+          ...p.filter((m) => m.kind !== "thinking"),
+          { kind: "assistant", text: reply, id: msgIdCounter++ },
+        ]);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        const display = msg.includes("429")
+          ? "Rate limit hit — wait a moment and try again."
+          : "Something went wrong. Please try again.";
+        setMessages((p) => [
+          ...p.filter((m) => m.kind !== "thinking"),
+          { kind: "assistant", text: display, id: msgIdCounter++ },
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [interactive, loading, history]
+  );
 
   const handleKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
@@ -310,22 +455,12 @@ function TerminalAI() {
         height: "480px",
       }}
     >
-      {/* Title bar */}
-      <div
-        className="flex items-center gap-2 px-4 py-3 shrink-0"
-        style={{ background: "#111814", borderBottom: "1px solid #1A2B1E" }}
-      >
-        <span className="w-3 h-3 rounded-full" style={{ background: "#FF5F57" }} />
-        <span className="w-3 h-3 rounded-full" style={{ background: "#FEBC2E" }} />
-        <span className="w-3 h-3 rounded-full" style={{ background: "#28C840" }} />
-        <span className="ml-3 text-[10px] tracking-wide" style={{ color: "#3A5040" }}>
-          touseef — ai-shell — zsh
-        </span>
-      </div>
+      {/* Title bar with animated dots */}
+      <TitleBar dotsVisible={dotsVisible} />
 
-      {/* Dot-matrix profile header */}
+      {/* Dot-matrix profile */}
       <div style={{ borderBottom: "1px solid #1A2B1E" }}>
-        <DotProfile />
+        <DotProfile profileVisible={profileVisible} onlineVisible={onlineVisible} />
       </div>
 
       {/* Message feed */}
@@ -334,25 +469,37 @@ function TerminalAI() {
         className="flex-1 overflow-y-auto px-4 py-3 space-y-2"
         style={{ scrollbarWidth: "thin", scrollbarColor: "#1A2B1E transparent" }}
       >
+        {/* Boot-time welcome typewriter */}
+        {typingWelcome && <WelcomeLine typing={!welcomeDone} />}
+
+        {/* Post-boot chat messages */}
         {messages.map((msg) => (
           <MsgRow key={msg.id} msg={msg} />
         ))}
 
-        {/* Suggestion chips */}
-        {showSuggestions && !loading && (
+        {/* Suggestion chips — appear staggered after welcome types out */}
+        {suggestionsVisible && showSuggestions && !loading && (
           <div className="flex flex-wrap gap-2 pt-1">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTIONS.map((s, i) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors cursor-pointer"
+                disabled={!interactive}
+                className="font-mono text-[10px] px-2.5 py-1 rounded border cursor-pointer disabled:cursor-default"
                 style={{
                   borderColor: "#22C55E44",
                   color: "#22C55E",
                   background: "transparent",
+                  opacity: 0,
+                  animation: `chipIn 0.35s ease forwards`,
+                  animationDelay: `${i * 80}ms`,
                 }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#22C55E18"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background = "#22C55E18";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.background = "transparent";
+                }}
               >
                 {s}
               </button>
@@ -364,7 +511,7 @@ function TerminalAI() {
       {/* Input row */}
       <div
         className="shrink-0 flex items-center gap-2 px-4 py-3"
-        style={{ borderTop: "1px solid #1A2B1E" }}
+        style={{ borderTop: "1px solid #1A2B1E", opacity: interactive ? 1 : 0.3, transition: "opacity 0.5s" }}
       >
         <span className="font-mono text-[11px]" style={{ color: "#22C55E" }}>›</span>
         <input
@@ -373,14 +520,14 @@ function TerminalAI() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKey}
-          placeholder="type your question..."
-          disabled={loading}
-          className="flex-1 bg-transparent outline-none font-mono text-[11px] placeholder:opacity-30 disabled:opacity-40"
+          placeholder={interactive ? "type your question..." : "booting..."}
+          disabled={!interactive || loading}
+          className="flex-1 bg-transparent outline-none font-mono placeholder:opacity-30 disabled:opacity-40"
           style={{ color: "#EBEBEB", caretColor: "#22C55E", fontSize: "13px" }}
         />
         <button
           onClick={() => send(input)}
-          disabled={loading || !input.trim()}
+          disabled={!interactive || loading || !input.trim()}
           className="font-mono text-[10px] px-2 py-1 rounded transition-opacity disabled:opacity-30"
           style={{ color: "#22C55E", border: "1px solid #22C55E44" }}
         >
@@ -391,53 +538,123 @@ function TerminalAI() {
   );
 }
 
+// ─── Line-masked text reveal ──────────────────────────────────────────────────
+// Each <MaskedLine> wraps its children in overflow-hidden and slides from y+100%→0
+interface MaskedLineProps {
+  children: React.ReactNode;
+  delay?: number;
+  visible: boolean;
+  className?: string;
+}
+function MaskedLine({ children, delay = 0, visible, className = "" }: MaskedLineProps) {
+  return (
+    <div style={{ overflow: "hidden" }} className={className}>
+      <div
+        style={{
+          transform: visible ? "translateY(0)" : "translateY(110%)",
+          opacity: visible ? 1 : 0,
+          transition: `transform 0.65s cubic-bezier(0.16,1,0.3,1) ${delay}ms, opacity 0.5s ease ${delay}ms`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // ═══════════════════════════════════════════════════════
 const AboutSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: counterRef, isVisible } = useScrollAnimation(0.2);
 
+  // Separate visibility trackers for terminal boot and text reveal
+  const [terminalBoot, setTerminalBoot] = useState(false);
+  const [textVisible, setTextVisible] = useState(false);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(".about-line",
+      gsap.fromTo(
+        ".about-line",
         { width: "0%" },
-        { width: "100%", duration: 0.8, ease: "power3.out",
-          scrollTrigger: { trigger: ".about-line", start: "top 88%", once: true } }
+        {
+          width: "100%", duration: 0.8, ease: "power3.out",
+          scrollTrigger: { trigger: ".about-line", start: "top 88%", once: true },
+        }
       );
-      gsap.fromTo(".about-heading",
+      gsap.fromTo(
+        ".about-heading",
         { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out",
-          scrollTrigger: { trigger: ".about-heading", start: "top 88%", once: true } }
+        {
+          opacity: 1, y: 0, duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: ".about-heading", start: "top 88%", once: true },
+        }
       );
-      gsap.fromTo(".about-terminal",
-        { opacity: 0, x: -50 },
-        { opacity: 1, x: 0, duration: 0.9, ease: "power3.out",
-          scrollTrigger: { trigger: ".about-terminal", start: "top 85%", once: true } }
+
+      // Terminal slides in from left, then boot sequence fires
+      gsap.fromTo(
+        ".about-terminal",
+        { opacity: 0, x: -60 },
+        {
+          opacity: 1, x: 0, duration: 0.85, ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-terminal",
+            start: "top 82%",
+            once: true,
+            onEnter: () => setTimeout(() => setTerminalBoot(true), 100),
+          },
+        }
       );
-      gsap.fromTo(".about-text-block",
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.12,
-          scrollTrigger: { trigger: ".about-text-block", start: "top 85%", once: true } }
+
+      // Text col slides in from right
+      gsap.fromTo(
+        ".about-text-col",
+        { opacity: 0, x: 60 },
+        {
+          opacity: 1, x: 0, duration: 0.85, ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".about-text-col",
+            start: "top 82%",
+            once: true,
+            onEnter: () => setTimeout(() => setTextVisible(true), 150),
+          },
+        }
       );
-      gsap.fromTo(".about-stat",
+
+      gsap.fromTo(
+        ".about-stat",
         { opacity: 0, y: 24, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)", stagger: 0.1,
-          scrollTrigger: { trigger: ".about-stat", start: "top 90%", once: true } }
+        {
+          opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)", stagger: 0.1,
+          scrollTrigger: { trigger: ".about-stat", start: "top 90%", once: true },
+        }
       );
     }, sectionRef);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
-      {/* keyframe for thinking dots */}
+    <section
+      id="about"
+      ref={sectionRef}
+      className="flex flex-col justify-center"
+      style={{ background: "#0A0A0A", minHeight: "100svh" }}
+    >
       <style>{`
         @keyframes termDot {
           0%, 100% { opacity: 0.2; transform: translateY(0); }
-          50% { opacity: 1; transform: translateY(-3px); }
+          50%       { opacity: 1;   transform: translateY(-3px); }
         }
-        @keyframes typewriter-blink {
+        @keyframes termBlink {
           0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
+          50%       { opacity: 0; }
+        }
+        @keyframes onlinePulse {
+          0%, 100% { box-shadow: 0 0 0 0 #22C55E55; }
+          50%       { box-shadow: 0 0 0 5px #22C55E00; }
+        }
+        @keyframes chipIn {
+          from { opacity: 0; transform: translateY(6px); }
+          to   { opacity: 1; transform: translateY(0);   }
         }
       `}</style>
 
@@ -447,10 +664,16 @@ const AboutSection = () => {
         <div className="about-heading mb-10 opacity-0">
           <span className="section-label mb-4 inline-flex">About</span>
           <div className="flex items-end gap-6 mt-4">
-            <h2 className="text-4xl md:text-5xl font-black tracking-tight" style={{ color: "#FFFFFF" }}>
+            <h2
+              className="text-4xl md:text-5xl font-black tracking-tight"
+              style={{ color: "#FFFFFF" }}
+            >
               Who I Am
             </h2>
-            <div className="about-line hidden md:block h-px flex-1 mb-3" style={{ background: "#222222", width: 0 }} />
+            <div
+              className="about-line hidden md:block h-px flex-1 mb-3"
+              style={{ background: "#222222", width: 0 }}
+            />
           </div>
         </div>
 
@@ -458,51 +681,68 @@ const AboutSection = () => {
 
           {/* ── Terminal AI col ── */}
           <div className="about-terminal opacity-0">
-            <TerminalAI />
+            <TerminalAI boot={terminalBoot} />
           </div>
 
           {/* ── Text col ── */}
-          <div className="mt-2 md:mt-6 space-y-4">
-            <div className="about-text-block opacity-0">
+          <div className="about-text-col mt-2 md:mt-6 space-y-4 opacity-0">
+
+            {/* Line 1 */}
+            <MaskedLine visible={textVisible} delay={0}>
               <p className="text-base md:text-lg leading-[1.85]" style={{ color: "#EBEBEB" }}>
                 I'm a Computer Science graduate from{" "}
                 <span style={{ color: "#FFFFFF", fontWeight: 600 }}>HITEC University Taxila</span>{" "}
-                (2022–2026) with a strong foundation in both machine learning and full-stack web development.
+                (2022–2026) with a strong foundation in both machine learning and full-stack web
+                development.
               </p>
-            </div>
+            </MaskedLine>
 
-            <div className="about-text-block opacity-0">
+            {/* Line 2 */}
+            <MaskedLine visible={textVisible} delay={120}>
               <p className="text-sm md:text-base leading-[1.85]" style={{ color: "#888888" }}>
                 I've worked on production ML systems — object detection pipelines, time-series
                 forecasting models — and built full-stack products end to end. I co-founded{" "}
-                <a href="https://duonex.vercel.app" target="_blank" rel="noopener noreferrer"
-                  className="font-semibold transition-colors" style={{ color: "#22C55E" }}>
+                <a
+                  href="https://duonex.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold transition-colors"
+                  style={{ color: "#22C55E" }}
+                >
                   Duonex
                 </a>
                 , a studio delivering ML/AI, web, UI/UX, and Android services.
               </p>
-            </div>
+            </MaskedLine>
 
-            <div className="about-text-block opacity-0">
+            {/* Line 3 */}
+            <MaskedLine visible={textVisible} delay={240}>
               <p className="text-sm leading-[1.85]" style={{ color: "#555555" }}>
                 I care about building software with real utility — especially projects that account
                 for real-world constraints like unreliable internet and infrastructure gaps common
                 in Pakistan.
               </p>
-            </div>
+            </MaskedLine>
 
-            <div className="about-text-block opacity-0 pt-2">
+            {/* Divider */}
+            <MaskedLine visible={textVisible} delay={340} className="pt-2">
               <div style={{ height: "1px", background: "#1A1A1A" }} />
-            </div>
+            </MaskedLine>
 
             {/* Stats */}
             <div ref={counterRef} className="grid grid-cols-3 gap-2 sm:gap-4 pt-2">
               {stats.map((s) => (
                 <div key={s.label} className="about-stat opacity-0">
-                  <p className="text-3xl md:text-4xl font-black mb-1" style={{ color: "#22C55E" }}>
+                  <p
+                    className="text-3xl md:text-4xl font-black mb-1"
+                    style={{ color: "#22C55E" }}
+                  >
                     <AnimatedCounter end={s.value} isVisible={isVisible} />
                   </p>
-                  <p className="text-[10px] uppercase tracking-widest font-medium" style={{ color: "#555555" }}>
+                  <p
+                    className="text-[10px] uppercase tracking-widest font-medium"
+                    style={{ color: "#555555" }}
+                  >
                     {s.label}
                   </p>
                 </div>
