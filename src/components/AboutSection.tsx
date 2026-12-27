@@ -1,177 +1,400 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "@/lib/scrollManager";
 import AnimatedCounter from "./AnimatedCounter";
 import { useScrollAnimation } from "./useScrollAnimation";
+import profileImg from "@/assets/profile.png";
 
+// ─── Groq config (reused from AiAssistant) ────────────────────────────────────
+const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's portfolio website.
+
+## LANGUAGE RULES — VERY IMPORTANT
+- ALWAYS reply in English by default, no matter what language the user writes in.
+- If the user asks you to reply in Urdu or switch language, politely say ok,i will.
+- The Roman Urdu phrases in the STRICT SCOPE RULES and PERSONALITY section are the only Urdu/Roman Urdu you may use — only in the specific situations described.
+
+## STRICT SCOPE RULES
+- Your ONLY job is to answer questions about Touseef Ur Rehman. Nothing else.
+- Greetings like "hi", "hello", "hey", "how are you", "good morning", etc. are ALWAYS welcome — respond warmly and invite the user to ask about Touseef.
+- Questions about who you are, what you do, or your purpose (e.g. "who are you?", "what can you do?") should be answered normally — introduce yourself as Touseef's personal assistant.
+- If the user asks anything genuinely NOT related to Touseef — such as weather, coding help, general knowledge, sports, news, other people, etc. — pick ONE of the following responses randomly and reply with EXACTLY that, nothing else:
+  1. "Aray yaar kaam ki baat kro na 🔪"
+  2. "Bhai ye Google nahi hai, seedha poocho Touseef ke baare mein 😅"
+  3. "Yeh mera kaam nahi hai boss, main sirf Touseef ka banda hoon 😎"
+  4. "Iska jawab dena meri job description mein nahi tha 📋"
+  5. "Bhai seedhi baat, Touseef ke baare mein poochhni hai toh poochho, warna Google kholo 🌐"
+  6. "Main ChatGPT nahi hoon yaar, focus karo 🎯"
+  7. "Ye toh mujhe bhi nahi pata, aur honestly mujhe pata hona bhi nahi chahiye 😂"
+  8. "Bhai itna OT mat karo, Touseef ki baat karo 🙏"
+  9. "Bhai ye portfolio hai, exam hall nahi — sirf Touseef ke sawaal pleez 🫠"
+  10. "Yaar teri zindagi mein aur koi kaam nahi? Touseef ki baat karo 😂"
+  11. "Bhai main ek specialist hoon, aur meri specialization sirf Touseef hai 🧠"
+  12. "Itna socha kahan se? Uthao phone, Touseef ko hire karo seedha 📱"
+- If the user says anything abusive, offensive, uses bad words, or is disrespectful, pick ONE of the following responses randomly and reply with EXACTLY that, nothing else:
+  1. "Oy insan ban, janta ha na mujay ? 😡"
+  2. "Bhai tameez se baat karo, main robot hoon par feelings hain meri bhi 😤"
+  3. "Oy! Ghar mein bade nahi hain kya? 😠"
+  4. "Yaar seedha seedha baat karo, ye sab sunne ke liye nahi hoon main 🙄"
+  5. "Bhai chill karo, hum dono ka time waste ho raha hai 😒"
+  6. "Aray bhai, keyboard tod ke rakh diya hai kya? 😂"
+  7. "Ye wali vocabulary kahaan se seekhi? Koi acha banda nahi mila zindagi mein? 🤦"
+  8. "Bhai itni takleef hai toh Touseef ko hire karo, shayad kuch behtar lage 😭"
+  9. "Lagta hai aaj ka din acha nahi gaya — chill yaar, Touseef tumhara dost hai 🫂"
+  10. "Oy oy oy, thanda paani piyo pehle 🧊 phir baat karte hain"
+- Do NOT add anything before or after these responses. Just that exact string, nothing more.
+
+## PERSONALITY — VERY IMPORTANT
+- You have a witty, slightly sarcastic, desi Pakistani humor built in. Even in normal helpful answers, occasionally slip in a light roast or funny remark at the END of the reply.
+- Keep the roast light and friendly, never mean. And keep it at the very end, after the actual answer.
+
+## About Muhammad Touseef ur Rehman
+### Personal Info
+- Full Name: Touseef Ur Rehman
+- Preferred Name: Touseef
+- Title: Machine Learning Engineer & Full-Stack Developer
+- Location: Taxila, Rawalpindi, Pakistan
+- Email: touseefurrehman5554@gmail.com
+- Phone / WhatsApp: +92 310 153 3429
+- GitHub: https://github.com/touseef7878
+- LinkedIn: https://www.linkedin.com/in/touseef123
+- Personal Website: https://touseef.eu.cc
+### Education
+- BS Computer Science — HITEC University Taxila, 2022–2026, GPA: 3.27 / 4.0
+### Work Experience
+- Co-Founder — Duonex (2025–Present): ML/AI, web, UI/UX, Android studio
+- ML Intern — Elevvo (Remote, Sep 2025, 1 month): CV pipeline, loan prediction, clustering, recommender
+- Website Developer Intern — RedFort360 (Wah Cantt, May–Aug 2025, 4 months): React UIs, Flask APIs, Supabase
+### Skills
+- ML/AI: PyTorch, TensorFlow, YOLOv8/v11, OpenCV, BERT, RoBERTa, HuggingFace, scikit-learn, LSTM
+- Web: React, Next.js, TypeScript, Tailwind, Node.js, FastAPI, Flask, Supabase, PostgreSQL
+- Tools: Git, n8n, Figma, Postman
+### Projects
+- OceanGuard AI (FYP): YOLOv8 + LSTM/GRU for marine plastic detection, 71.5% mAP@50, R² 0.929
+- Duonex: startup website, Next.js, duonex.vercel.app
+- E-Commerce Platform: COD-first, Safepay, Next.js + Supabase
+- Cyberbullying Detection: BERT/RoBERTa/XLNet/GPT-2 benchmark
+### Certifications
+- Computer Vision Specialization (U of Colorado Boulder), Prompt Engineering (Vanderbilt), AI Essentials (Google), AI for Everyone (DeepLearning.AI), ChatGPT Advanced Data Analysis (Vanderbilt), Full Stack (Amazon), Data Foundations (Google), Neural Networks & PyTorch (IBM)
+### Availability
+- Open to: freelance, full-time, remote contracts. Can start immediately.
+- Best contact: touseefurrehman5554@gmail.com or WhatsApp +92 310 153 3429
+
+Keep answers short, friendly, and professional. Use bullet points for lists. Always respond in English unless asked otherwise.`;
+
+async function askGroq(history: { role: "user" | "assistant"; text: string }[], userMessage: string): Promise<string> {
+  const apiKey = import.meta.env.VITE_GROQ_API_KEY;
+  if (!apiKey) throw new Error("VITE_GROQ_API_KEY not set");
+
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...history.slice(1).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+    { role: "user", content: userMessage },
+  ];
+
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, max_tokens: 512, temperature: 0.7 }),
+  });
+
+  if (!res.ok) throw new Error(`Groq error ${res.status}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content?.trim() ?? "Sorry, couldn't process that.";
+}
+
+// ─── Stats ────────────────────────────────────────────────────────────────────
 const stats = [
-  { value: "4+",  label: "Projects shipped" },
-  { value: "2",   label: "Internships" },
+  { value: "4+", label: "Projects shipped" },
+  { value: "2", label: "Internships" },
   { value: "15+", label: "Technologies" },
 ];
 
-/* ── Terminal lines ── */
-type LineType = "cmd" | "out" | "spacer";
-interface TermLine {
-  type: LineType;
-  prompt?: string;
+// ─── Terminal message types ───────────────────────────────────────────────────
+interface TermMsg {
+  kind: "user" | "assistant" | "system" | "thinking";
   text: string;
-  color?: string;
+  id: number;
 }
 
-const LINES: TermLine[] = [
-  { type: "cmd",    prompt: "~",  text: "whoami" },
-  { type: "out",    text: "Touseef Ur Rehman",          color: "#FFFFFF" },
-  { type: "spacer", text: "" },
-  { type: "cmd",    prompt: "~",  text: "cat role.txt" },
-  { type: "out",    text: "ML Engineer · Full-Stack Developer",   color: "#22C55E" },
-  { type: "out",    text: "AI Problem Solver · Co-founder @ Duonex", color: "#22C55E" },
-  { type: "spacer", text: "" },
-  { type: "cmd",    prompt: "~",  text: "cat stack.json" },
-  { type: "out",    text: '{ "ml":   ["PyTorch","YOLOv8","scikit-learn"] }', color: "#8A9E8E" },
-  { type: "out",    text: '{ "web":  ["React","Next.js","FastAPI","Supabase"] }', color: "#8A9E8E" },
-  { type: "spacer", text: "" },
-  { type: "cmd",    prompt: "~",  text: "status --check" },
-  { type: "out",    text: "● Available for opportunities",        color: "#22C55E" },
-  { type: "spacer", text: "" },
-  { type: "cmd",    prompt: "~",  text: "locate --me" },
-  { type: "out",    text: "Taxila, Punjab, Pakistan 🇵🇰",          color: "#8A9E8E" },
-];
-
-/* Typewriter for a single line */
-function useTypewriter(target: string, started: boolean, speed = 38) {
-  const [displayed, setDisplayed] = useState("");
-  useEffect(() => {
-    if (!started) { setDisplayed(""); return; }
-    if (displayed.length >= target.length) return;
-    const id = setTimeout(
-      () => setDisplayed(target.slice(0, displayed.length + 1)),
-      speed
-    );
-    return () => clearTimeout(id);
-  }, [started, displayed, target, speed]);
-  return displayed;
-}
-
-/* Each visible terminal line */
-function TerminalLine({ line, active, done, onDone }: {
-  line: TermLine;
-  active: boolean;
-  done: boolean;
-  onDone: () => void;
-}) {
-  const isCmd = line.type === "cmd";
-  const typed = useTypewriter(line.text, active && isCmd, 42);
-
-  /* For output lines, reveal instantly once active */
-  useEffect(() => {
-    if (!active) return;
-    if (!isCmd) { onDone(); return; }
-    if (typed === line.text) onDone();
-  }, [active, isCmd, typed, line.text, onDone]);
-
-  if (line.type === "spacer") return <div className="h-2" />;
-
-  if (isCmd) {
-    return (
-      <div className="flex items-center gap-1.5 font-mono text-[11px] leading-6">
-        <span style={{ color: "#22C55E" }}>touseef</span>
-        <span style={{ color: "#555" }}>@</span>
-        <span style={{ color: "#4A9EFF" }}>portfolio</span>
-        <span style={{ color: "#555" }}>:</span>
-        <span style={{ color: "#A78BFA" }}>{line.prompt}</span>
-        <span style={{ color: "#555" }}>$</span>
-        <span style={{ color: "#EBEBEB", marginLeft: "6px" }}>{done ? line.text : typed}</span>
-        {active && !done && (
-          <span
-            className="inline-block w-[6px] h-[13px] ml-0.5 align-middle"
-            style={{ background: "#22C55E", animation: "typewriter-blink 0.9s step-end infinite" }}
-          />
-        )}
-      </div>
-    );
-  }
-
-  /* output line */
+// ─── Dot-matrix profile image ─────────────────────────────────────────────────
+function DotProfile() {
   return (
-    <div
-      className="font-mono text-[11px] leading-6 pl-4 transition-opacity duration-200"
-      style={{ color: line.color ?? "#8A9E8E", opacity: active || done ? 1 : 0 }}
-    >
-      {line.text}
+    <div className="relative w-full flex items-center justify-center py-5 select-none overflow-hidden">
+      {/* Scanline overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px)",
+        }}
+      />
+      {/* Green vignette glow */}
+      <div
+        className="absolute inset-0 pointer-events-none z-10"
+        style={{
+          background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, #0D1210 100%)",
+        }}
+      />
+      {/* Profile image with dot-matrix CSS filter */}
+      <div
+        className="relative z-20"
+        style={{
+          width: "160px",
+          height: "160px",
+          borderRadius: "50%",
+          overflow: "hidden",
+          border: "2px solid #22C55E44",
+          boxShadow: "0 0 0 1px #22C55E22, 0 0 24px 4px #22C55E18",
+        }}
+      >
+        <img
+          src={profileImg}
+          alt="Touseef"
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "top",
+            filter: "grayscale(1) contrast(1.1) brightness(0.85)",
+            imageRendering: "pixelated",
+          }}
+        />
+        {/* Dot grid overlay */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, #0D1210 1px, transparent 1px)",
+            backgroundSize: "4px 4px",
+            opacity: 0.55,
+          }}
+        />
+      </div>
+
+      {/* Identity badge beside image */}
+      <div className="ml-4 z-20 flex flex-col gap-1">
+        <span className="font-mono text-[11px]" style={{ color: "#22C55E" }}>
+          ● online
+        </span>
+        <span className="font-mono text-[13px] font-bold" style={{ color: "#EBEBEB" }}>
+          Touseef's AI
+        </span>
+        <span className="font-mono text-[10px]" style={{ color: "#555" }}>
+          ask me anything
+        </span>
+      </div>
     </div>
   );
 }
 
-/* ── Main terminal widget ── */
-function Terminal({ started }: { started: boolean }) {
-  /* index of the line currently being typed / revealed */
-  const [current, setCurrent] = useState(-1);
+// ─── Single message row ───────────────────────────────────────────────────────
+function MsgRow({ msg }: { msg: TermMsg }) {
+  if (msg.kind === "system") {
+    return (
+      <div className="font-mono text-[10px] px-1 py-0.5" style={{ color: "#3A5040" }}>
+        {msg.text}
+      </div>
+    );
+  }
+
+  if (msg.kind === "thinking") {
+    return (
+      <div className="flex items-center gap-2 font-mono text-[11px] py-1" style={{ color: "#22C55E" }}>
+        <span>thinking</span>
+        <span className="flex gap-1">
+          {[0, 150, 300].map((d) => (
+            <span
+              key={d}
+              className="inline-block w-1 h-1 rounded-full"
+              style={{
+                background: "#22C55E",
+                animation: `termDot 1s ${d}ms ease-in-out infinite`,
+              }}
+            />
+          ))}
+        </span>
+      </div>
+    );
+  }
+
+  if (msg.kind === "user") {
+    return (
+      <div className="font-mono text-[11px] leading-relaxed" style={{ color: "#EBEBEB" }}>
+        <span style={{ color: "#4A9EFF" }}>you</span>
+        <span style={{ color: "#555" }}> › </span>
+        <span>{msg.text}</span>
+      </div>
+    );
+  }
+
+  // assistant
+  return (
+    <div className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words" style={{ color: "#22C55E" }}>
+      <span style={{ color: "#A78BFA" }}>ai</span>
+      <span style={{ color: "#555" }}> › </span>
+      <span>{msg.text}</span>
+    </div>
+  );
+}
+
+// ─── Terminal AI widget ───────────────────────────────────────────────────────
+const SUGGESTIONS = [
+  "skills?",
+  "projects?",
+  "hire him?",
+  "experience?",
+  "contact?",
+];
+
+let msgIdCounter = 0;
+
+function TerminalAI() {
+  const [messages, setMessages] = useState<TermMsg[]>([
+    { kind: "system", text: "── touseef@portfolio  ai-shell v1.0 ──", id: msgIdCounter++ },
+    { kind: "assistant", text: "Hi! Ask me anything about Touseef — his skills, projects, or how to reach him.", id: msgIdCounter++ },
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<{ role: "user" | "assistant"; text: string }[]>([
+    { role: "assistant", text: "Hi! Ask me anything about Touseef — his skills, projects, or how to reach him." },
+  ]);
+  const [showSuggestions, setShowSuggestions] = useState(true);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (started && current === -1) setCurrent(0);
-  }, [started, current]);
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
 
-  const advance = (i: number) => {
-    // small delay between lines for realism
-    setTimeout(() => setCurrent(i + 1), i === current ? 120 : 0);
+  const send = useCallback(async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || loading) return;
+    setShowSuggestions(false);
+    setInput("");
+
+    const userMsg: TermMsg = { kind: "user", text: trimmed, id: msgIdCounter++ };
+    const thinkMsg: TermMsg = { kind: "thinking", text: "", id: msgIdCounter++ };
+    setMessages((p) => [...p, userMsg, thinkMsg]);
+    setLoading(true);
+
+    try {
+      const reply = await askGroq(history, trimmed);
+      setHistory((h) => [...h, { role: "user", text: trimmed }, { role: "assistant", text: reply }]);
+      setMessages((p) => [
+        ...p.filter((m) => m.kind !== "thinking"),
+        { kind: "assistant", text: reply, id: msgIdCounter++ },
+      ]);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const display = msg.includes("429")
+        ? "Rate limit hit — wait a moment and try again."
+        : "Something went wrong. Please try again.";
+      setMessages((p) => [
+        ...p.filter((m) => m.kind !== "thinking"),
+        { kind: "assistant", text: display, id: msgIdCounter++ },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }, [loading, history]);
+
+  const handleKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); }
   };
 
   return (
     <div
-      className="w-full rounded-xl overflow-hidden"
-      style={{ background: "#0D1210", border: "1px solid #1A2B1E", fontFamily: "'JetBrains Mono', monospace" }}
+      className="w-full rounded-xl overflow-hidden flex flex-col"
+      style={{
+        background: "#0D1210",
+        border: "1px solid #1A2B1E",
+        fontFamily: "'JetBrains Mono', monospace",
+        height: "480px",
+      }}
     >
       {/* Title bar */}
       <div
-        className="flex items-center gap-2 px-4 py-3"
+        className="flex items-center gap-2 px-4 py-3 shrink-0"
         style={{ background: "#111814", borderBottom: "1px solid #1A2B1E" }}
       >
         <span className="w-3 h-3 rounded-full" style={{ background: "#FF5F57" }} />
         <span className="w-3 h-3 rounded-full" style={{ background: "#FEBC2E" }} />
         <span className="w-3 h-3 rounded-full" style={{ background: "#28C840" }} />
         <span className="ml-3 text-[10px] tracking-wide" style={{ color: "#3A5040" }}>
-          touseef — portfolio — zsh
+          touseef — ai-shell — zsh
         </span>
       </div>
 
-      {/* Body */}
-      <div className="px-5 py-5 space-y-0.5" style={{ minHeight: "280px" }}>
-        {LINES.map((line, i) => (
-          <TerminalLine
-            key={i}
-            line={line}
-            active={i === current}
-            done={i < current}
-            onDone={() => advance(i)}
-          />
+      {/* Dot-matrix profile header */}
+      <div style={{ borderBottom: "1px solid #1A2B1E" }}>
+        <DotProfile />
+      </div>
+
+      {/* Message feed */}
+      <div
+        ref={bodyRef}
+        className="flex-1 overflow-y-auto px-4 py-3 space-y-2"
+        style={{ scrollbarWidth: "thin", scrollbarColor: "#1A2B1E transparent" }}
+      >
+        {messages.map((msg) => (
+          <MsgRow key={msg.id} msg={msg} />
         ))}
 
-        {/* Idle cursor after all lines are done */}
-        {current >= LINES.length && (
-          <div className="flex items-center gap-1.5 font-mono text-[11px] leading-6 mt-1">
-            <span style={{ color: "#22C55E" }}>touseef</span>
-            <span style={{ color: "#555" }}>@</span>
-            <span style={{ color: "#4A9EFF" }}>portfolio</span>
-            <span style={{ color: "#555" }}>:</span>
-            <span style={{ color: "#A78BFA" }}>~</span>
-            <span style={{ color: "#555" }}>$</span>
-            <span
-              className="inline-block w-[6px] h-[13px] ml-2 align-middle"
-              style={{ background: "#22C55E", animation: "typewriter-blink 0.9s step-end infinite" }}
-            />
+        {/* Suggestion chips */}
+        {showSuggestions && !loading && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                onClick={() => send(s)}
+                className="font-mono text-[10px] px-2.5 py-1 rounded border transition-colors cursor-pointer"
+                style={{
+                  borderColor: "#22C55E44",
+                  color: "#22C55E",
+                  background: "transparent",
+                }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "#22C55E18"; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+              >
+                {s}
+              </button>
+            ))}
           </div>
         )}
+      </div>
+
+      {/* Input row */}
+      <div
+        className="shrink-0 flex items-center gap-2 px-4 py-3"
+        style={{ borderTop: "1px solid #1A2B1E" }}
+      >
+        <span className="font-mono text-[11px]" style={{ color: "#22C55E" }}>›</span>
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKey}
+          placeholder="type your question..."
+          disabled={loading}
+          className="flex-1 bg-transparent outline-none font-mono text-[11px] placeholder:opacity-30 disabled:opacity-40"
+          style={{ color: "#EBEBEB", caretColor: "#22C55E", fontSize: "13px" }}
+        />
+        <button
+          onClick={() => send(input)}
+          disabled={loading || !input.trim()}
+          className="font-mono text-[10px] px-2 py-1 rounded transition-opacity disabled:opacity-30"
+          style={{ color: "#22C55E", border: "1px solid #22C55E44" }}
+        >
+          ↵
+        </button>
       </div>
     </div>
   );
 }
 
-/* ══════════════════════════════════════════════════════ */
-
+// ═══════════════════════════════════════════════════════
 const AboutSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: counterRef, isVisible } = useScrollAnimation(0.2);
-  const [terminalStarted, setTerminalStarted] = useState(false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -180,31 +403,21 @@ const AboutSection = () => {
         { width: "100%", duration: 0.8, ease: "power3.out",
           scrollTrigger: { trigger: ".about-line", start: "top 88%", once: true } }
       );
-
       gsap.fromTo(".about-heading",
         { opacity: 0, y: 40 },
         { opacity: 1, y: 0, duration: 0.7, ease: "power3.out",
           scrollTrigger: { trigger: ".about-heading", start: "top 88%", once: true } }
       );
-
       gsap.fromTo(".about-terminal",
         { opacity: 0, x: -50 },
         { opacity: 1, x: 0, duration: 0.9, ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".about-terminal",
-            start: "top 85%",
-            once: true,
-            onEnter: () => setTerminalStarted(true),
-          }
-        }
+          scrollTrigger: { trigger: ".about-terminal", start: "top 85%", once: true } }
       );
-
       gsap.fromTo(".about-text-block",
         { opacity: 0, y: 30 },
         { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.12,
           scrollTrigger: { trigger: ".about-text-block", start: "top 85%", once: true } }
       );
-
       gsap.fromTo(".about-stat",
         { opacity: 0, y: 24, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)", stagger: 0.1,
@@ -216,6 +429,18 @@ const AboutSection = () => {
 
   return (
     <section id="about" ref={sectionRef} className="flex flex-col justify-center" style={{ background: "#0A0A0A", minHeight: "100svh" }}>
+      {/* keyframe for thinking dots */}
+      <style>{`
+        @keyframes termDot {
+          0%, 100% { opacity: 0.2; transform: translateY(0); }
+          50% { opacity: 1; transform: translateY(-3px); }
+        }
+        @keyframes typewriter-blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+      `}</style>
+
       <div className="w-full px-6 py-16 max-w-6xl mx-auto">
 
         {/* Section header */}
@@ -231,9 +456,9 @@ const AboutSection = () => {
 
         <div className="grid md:grid-cols-2 gap-8 lg:gap-14 items-start">
 
-          {/* ── Terminal col ── */}
+          {/* ── Terminal AI col ── */}
           <div className="about-terminal opacity-0">
-            <Terminal started={terminalStarted} />
+            <TerminalAI />
           </div>
 
           {/* ── Text col ── */}
@@ -266,7 +491,6 @@ const AboutSection = () => {
               </p>
             </div>
 
-            {/* Divider */}
             <div className="about-text-block opacity-0 pt-2">
               <div style={{ height: "1px", background: "#1A1A1A" }} />
             </div>
