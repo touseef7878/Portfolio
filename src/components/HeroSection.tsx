@@ -37,7 +37,7 @@ const HeroSection = () => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.1, defaults: { ease: "power4.out" } });
       tl.fromTo(".hero-photo-wrap",    { opacity: 0, x: -30 },           { opacity: 1, x: 0, duration: 0.8 }, 0);
-      tl.fromTo(".hero-name-line",     { opacity: 0, y: 30 },            { opacity: 1, y: 0, duration: 0.55, stagger: 0.1 }, 0.2);
+      tl.fromTo(".hero-name-line",     { opacity: 0, y: 30 },            { opacity: 1, y: 0, duration: 0.55 }, 0.2);
       tl.fromTo(".hero-stat-chip",     { opacity: 0, y: 14, scale: 0.9 },{ opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.07 }, 0.4);
       tl.fromTo(".hero-role-row",      { opacity: 0, y: 12 },            { opacity: 1, y: 0, duration: 0.38 }, 0.55);
       tl.fromTo(".hero-bio",           { opacity: 0, y: 10 },            { opacity: 1, y: 0, duration: 0.38 }, 0.65);
@@ -158,27 +158,21 @@ const HeroSection = () => {
 
             {/* Card 1: Name + stats */}
             <div className="rounded-2xl p-4 sm:p-5" style={{ background: "#0F1612", border: "1px solid #1A2B1E" }}>
-              <div className="flex items-start justify-between gap-3">
+              {/* Mobile: name on top, chips below. sm+: side by side */}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
                 {/* Name */}
                 <div className="min-w-0">
-                  <div className="overflow-hidden">
-                    <h1 className="hero-name-line opacity-0 font-black tracking-tight leading-none"
-                      style={{ fontSize: "clamp(1.9rem, 8vw, 3.6rem)", color: "#FFFFFF" }}>
-                      Touseef
-                    </h1>
-                  </div>
-                  <div className="overflow-hidden">
-                    <h1 className="hero-name-line opacity-0 font-black tracking-tight leading-none"
-                      style={{ fontSize: "clamp(1.9rem, 8vw, 3.6rem)", color: "#22C55E" }}>
-                      Ur Rehman
-                    </h1>
-                  </div>
+                  <h1 className="hero-name-line opacity-0 font-black tracking-tight leading-none whitespace-nowrap"
+                    style={{ fontSize: "clamp(1.7rem, 9vw, 3.6rem)" }}>
+                    <span style={{ color: "#FFFFFF" }}>Touseef </span>
+                    <span style={{ color: "#22C55E" }}>Ur Rehman</span>
+                  </h1>
                 </div>
-                {/* Stat chips — desktop shows all 3, mobile shows only 2 to save space */}
-                <div className="flex gap-1.5 sm:gap-2 shrink-0 pt-1">
-                  {stats.map((s, i) => (
+                {/* Stat chips */}
+                <div className="flex gap-1.5 sm:gap-2 shrink-0">
+                  {stats.map((s) => (
                     <div key={s.label}
-                      className={`hero-stat-chip opacity-0 text-center rounded-xl px-2 sm:px-3 py-2 min-w-[48px] sm:min-w-[58px]${i === 2 ? " hidden sm:block" : ""}`}
+                      className="hero-stat-chip opacity-0 text-center rounded-xl px-2 sm:px-3 py-2 min-w-[52px] sm:min-w-[58px]"
                       style={{ background: "#151F17", border: "1px solid #1E2B20" }}>
                       <p className="text-sm sm:text-base font-black leading-none mb-0.5" style={{ color: "#22C55E" }}>{s.value}</p>
                       <p className="text-[7px] sm:text-[8px] uppercase tracking-widest font-medium" style={{ color: "#4A6650" }}>{s.label}</p>
@@ -233,7 +227,7 @@ const HeroSection = () => {
                   <div className="hero-bio opacity-0">
                     <p className="text-[8px] uppercase tracking-widest mb-2" style={{ color: "#3A5040" }}>Tech Stack</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {["PyTorch", "YOLOv2", "React", "Next.js", "FastAPI", "Supabase", "TypeScript", "scikit-learn"].map((t) => (
+                      {["PyTorch", "YOLOv26s", "React", "Next.js", "FastAPI", "Supabase", "TypeScript", "scikit-learn"].map((t) => (
                         <span key={t}
                           className="text-[9px] px-2 py-1 rounded-md font-medium"
                           style={{ background: "#151F17", border: "1px solid #1E2B20", color: "#4A7A5A", fontFamily: "'JetBrains Mono', monospace" }}>

@@ -64,11 +64,11 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's p
 - ML Intern — Elevvo (Remote, Sep 2025, 1 month): CV pipeline, loan prediction, clustering, recommender
 - Website Developer Intern — RedFort360 (Wah Cantt, May–Aug 2025, 4 months): React UIs, Flask APIs, Supabase
 ### Skills
-- ML/AI: PyTorch, TensorFlow, YOLOv8/v11, OpenCV, BERT, RoBERTa, HuggingFace, scikit-learn, LSTM
+- ML/AI: PyTorch, TensorFlow, YOLOv26s, OpenCV, BERT, RoBERTa, HuggingFace, scikit-learn, LSTM
 - Web: React, Next.js, TypeScript, Tailwind, Node.js, FastAPI, Flask, Supabase, PostgreSQL
 - Tools: Git, n8n, Figma, Postman
 ### Projects
-- OceanGuard AI (FYP): YOLOv8 + LSTM/GRU for marine plastic detection, 71.5% mAP@50, R² 0.929
+- OceanGuard AI (FYP): YOLOv26s + LSTM/GRU for marine plastic detection, 71.5% mAP@50, R² 0.929
 - Duonex: startup website, Next.js, duonex.vercel.app
 - E-Commerce Platform: COD-first, Safepay, Next.js + Supabase
 - Cyberbullying Detection: BERT/RoBERTa/XLNet/GPT-2 benchmark

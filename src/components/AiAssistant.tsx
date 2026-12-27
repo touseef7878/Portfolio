@@ -111,7 +111,7 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's p
 
 #### Machine Learning / AI
 - Deep Learning frameworks: PyTorch, TensorFlow, Keras
-- Computer Vision: YOLOv8/v11, OpenCV, image classification, object detection
+- Computer Vision: YOLOv26s, OpenCV, image classification, object detection
 - NLP: BERT, RoBERTa, XLNet, GPT-2, HuggingFace Transformers, NLTK, text classification
 - Classical ML: scikit-learn, regression, classification, clustering, recommendation systems
 - Time-Series: LSTM, GRU forecasting models
@@ -135,11 +135,11 @@ const SYSTEM_PROMPT = `You are a personal AI assistant for Touseef Ur Rehman's p
 
 #### 1. OceanGuard AI — Final Year Project
 - Problem: Marine plastic pollution is hard to monitor and forecast at scale
-- Solution: Combined YOLOv8 object detection with LSTM/GRU time-series forecasting
+- Solution: Combined YOLOv26s object detection with LSTM/GRU time-series forecasting
 - Dataset: ~16,500 annotated images across 8 marine debris classes
 - Detection accuracy: 71.5% mAP@50
 - Forecasting: R² up to 0.929 for Pacific region across 4 ocean zones
-- Tech stack: React, TypeScript, FastAPI, Supabase, YOLOv8, PyTorch
+- Tech stack: React, TypeScript, FastAPI, Supabase, YOLOv26s, PyTorch
 - This is Touseef's most technically complex project and showcases end-to-end ML product development
 
 #### 2. Duonex — Startup Website & Brand

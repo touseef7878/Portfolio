@@ -32,7 +32,7 @@ const GROUPS: Group[] = [
     level: "core",
     skills: [
       { name: "PyTorch",        featured: true, proof: { project: "OceanGuard AI",          detail: "LSTM/GRU forecasting models" } },
-      { name: "YOLOv8",         featured: true, proof: { project: "OceanGuard AI",          detail: "Marine debris detection, 71.5 mAP@50" } },
+      { name: "YOLOv26s",        featured: true, proof: { project: "OceanGuard AI",          detail: "Marine debris detection, 71.5 mAP@50" } },
       { name: "scikit-learn",   featured: true, proof: { project: "Elevvo Internship",      detail: "Loan prediction + K-Means clustering" } },
       { name: "OpenCV",                         proof: { project: "Elevvo Internship",      detail: "Real-time CV pipeline" } },
       { name: "BERT / RoBERTa",                proof: { project: "Cyberbullying Detection", detail: "Transformer benchmark on FGCD dataset" } },
